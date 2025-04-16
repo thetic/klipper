@@ -201,6 +201,8 @@ class BME280:
         self.last_gas_time = 0
 
     def handle_connect(self):
+        if self.mcu.non_critical_disconnected:
+            return
         self._init_bmxx80()
         self.reactor.update_timer(self.sample_timer, self.reactor.NOW)
 
@@ -461,6 +463,9 @@ class BME280:
             self.write_register("IDAC_HEAT_0", 96)
 
     def _sample_bme280(self, eventtime):
+        if self.mcu.non_critical_disconnected:
+            return
+
         # In normal mode data shadowing is performed
         # So reading can be done while measurements are in process
         try:
@@ -494,6 +499,9 @@ class BME280:
         return measured_time + REPORT_TIME
 
     def _sample_bmp388(self, eventtime):
+        if self.mcu.non_critical_disconnected:
+            return
+
         status = self.read_register("STATUS", 1)
         if status[0] & 0b100000:
             self.temp = self._sample_bmp388_temp()
@@ -567,6 +575,9 @@ class BME280:
         return comp_press
 
     def _sample_bme680(self, eventtime):
+        if self.mcu.non_critical_disconnected:
+            return
+
         def data_ready(stat, run_gas):
             new_data = stat & EAS_NEW_DATA
             gas_done = not (stat & GAS_DONE)
@@ -641,6 +652,9 @@ class BME280:
         return measured_time + REPORT_TIME
 
     def _sample_bmp180(self, eventtime):
+        if self.mcu.non_critical_disconnected:
+            return
+
         meas = self.chip_registers["CRV_TEMP"]
         self.write_register("CTRL_MEAS", meas)
 
